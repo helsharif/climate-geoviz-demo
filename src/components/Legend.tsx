@@ -1,0 +1,1 @@
+export default function Legend({min,max}:{min:number;max:number}){return <div className="legend"><strong>Mean temperature</strong><div className="gradient"/><div className="legend-labels"><span>{min.toFixed(1)}°C</span><span>{((min+max)/2).toFixed(1)}°C</span><span>{max.toFixed(1)}°C</span></div></div>}

@@ -1,0 +1,15 @@
+{
+  "name": "climate-geoviz-demo",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {"dev": "vite", "build": "tsc -b && vite build", "preview": "vite preview"},
+  "dependencies": {
+    "@types/plotly.js": "^3.0.8", "cesium": "^1.131.0", "plotly.js-gl2d-dist-min": "^3.1.0",
+    "react": "^19.1.1", "react-dom": "^19.1.1", "react-plotly.js": "^2.6.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.10", "@types/react-dom": "^19.1.7", "@types/react-plotly.js": "^2.6.4",
+    "@vitejs/plugin-react": "^5.0.2", "typescript": "^5.9.2", "vite": "^7.1.5", "vite-plugin-static-copy": "^3.1.2"
+  }
+}

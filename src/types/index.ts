@@ -1,0 +1,4 @@
+export interface GridCell{cell_id:string;lat_index:number;lon_index:number;latitude:number;longitude:number;west:number;south:number;east:number;north:number;representative_temperature:number;data_shard:number;data_index:number}
+export interface Metadata{title:string;source:string;variable_name:string;variable_long_name:string;units:string;time_start:string;time_end:string;time_step_count:number;latitude_count:number;longitude_count:number;available_cell_count:number;latitude_range:number[];longitude_range:number[];grid_spacing:{latitude:number;longitude:number;regular:boolean}}
+export type Aggregation='monthly'|'annual';
+export interface Timeseries{cell_id:string;latitude:number;longitude:number;units:string;aggregation:Aggregation;time_start:string;time_end:string;valid_observation_count:number;missing_observation_count:number;minimum:number|null;maximum:number|null;mean:number|null;median:number|null;dates:string[];values:(number|null)[]}
