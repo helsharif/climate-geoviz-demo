@@ -10,6 +10,8 @@ header: mini
 short_description: Interactive ACF River Basin temperature globe
 ---
 
+![Climate GeoViz interactive demo](visual%20aids/demo_03.png)
+
 # Climate GeoViz Demo
 
 A fully static, portfolio-ready climate visualization built with React, TypeScript, CesiumJS, and Plotly. It displays spatially averaged climate data over a global 3D basemap and loads compact monthly or annual temperature histories from small binary shards when a reviewer selects a cell.
