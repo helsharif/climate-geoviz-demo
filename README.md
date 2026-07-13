@@ -12,7 +12,7 @@ short_description: Interactive ACF River Basin temperature globe
 
 # Climate GeoViz Demo
 
-A fully static, portfolio-ready climate visualization built with React, TypeScript, CesiumJS, and Plotly. It displays 7,128 real data cells over a global 3D basemap and loads compact monthly or annual temperature histories from small binary shards when a reviewer selects a cell.
+A fully static, portfolio-ready climate visualization built with React, TypeScript, CesiumJS, and Plotly. It displays spatially averaged climate data over a global 3D basemap and loads compact monthly or annual temperature histories from small binary shards when a reviewer selects a cell.
 
 **Live demo:** https://helsharif.github.io/climate-geoviz-demo/
 
@@ -39,7 +39,7 @@ npm run preview
 
 The checked-in `dist` directory is intentional: free Static Space hosting serves this locally verified bundle directly, avoiding paid remote build credits.
 
-The preprocessing script reads the Zarr store from the sibling `01 Demo Project` folder and writes generated assets to `public/data`. Each shard contains 128 fixed-size little-endian Float32 cell records, with monthly values followed by annual values; dates, shard indexes, and grid geometry live in `public/data/manifest.json`.
+The preprocessing script reads the Zarr store from the sibling `01 Demo Project` folder, spatially averages each 5 x 5 block of source cells (producing an approximately 0.20833-degree grid), and writes generated assets to `public/data`. Incomplete blocks at the outer grid boundaries are trimmed. Each shard contains 128 fixed-size little-endian Float32 cell records, with monthly values followed by annual values; dates, shard indexes, grid geometry, and aggregation metadata live in `public/data/manifest.json`.
 
 ## Technology
 

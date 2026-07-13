@@ -12,6 +12,7 @@ from dask import compute
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT.parent / "01 Demo Project" / "example data" / "zarr output" / "acf_basin_tavg_example_gcm_timeseries.zarr"
 OUTPUT = ROOT / "public" / "data"
+SPATIAL_COARSEN_FACTOR = 5
 
 
 def edges(values: np.ndarray) -> np.ndarray:
@@ -26,7 +27,12 @@ def main() -> None:
     if not SOURCE.is_dir():
         raise FileNotFoundError(f"Source Zarr store not found: {SOURCE}")
     ds = xr.open_zarr(SOURCE, consolidated=True, chunks="auto")
-    tavg = ds["tavg"]
+    source_tavg = ds["tavg"]
+    tavg = source_tavg.coarsen(
+        lat=SPATIAL_COARSEN_FACTOR,
+        lon=SPATIAL_COARSEN_FACTOR,
+        boundary="trim",
+    ).mean(skipna=True)
     valid, means, monthly, annual = compute(
         tavg.notnull().any("time"), tavg.mean("time", skipna=True),
         tavg.resample(time="MS").mean(skipna=True), tavg.resample(time="YS").mean(skipna=True),
@@ -35,12 +41,14 @@ def main() -> None:
     mean_values = np.asarray(means.values, dtype=float)
     monthly_values = np.asarray(monthly.values, dtype="<f4")
     annual_values = np.asarray(annual.values, dtype="<f4")
-    lat = np.asarray(ds.lat.values, dtype=float); lon = np.asarray(ds.lon.values, dtype=float)
+    lat = np.asarray(tavg.lat.values, dtype=float); lon = np.asarray(tavg.lon.values, dtype=float)
     lat_edges = edges(lat); lon_edges = edges(lon)
     cells = []
     records: list[np.ndarray] = []
     shard_size = 128
     shard_dir = OUTPUT / "shards"; shard_dir.mkdir(parents=True, exist_ok=True)
+    for old_shard in shard_dir.glob("shard_*.bin"):
+        old_shard.unlink()
     for i, j in zip(*np.where(mask & np.isfinite(mean_values))):
         identifier = f"lat_{i:03d}_lon_{j:03d}"
         south, north = sorted((float(lat_edges[i]), float(lat_edges[i + 1])))
@@ -61,7 +69,9 @@ def main() -> None:
         "time_start": str(ds.time.values[0])[:10], "time_end": str(ds.time.values[-1])[:10], "time_step_count": int(ds.time.size),
         "latitude_count": int(lat.size), "longitude_count": int(lon.size), "available_cell_count": len(cells),
         "latitude_range": [float(lat.min()), float(lat.max())], "longitude_range": [float(lon.min()), float(lon.max())],
-        "grid_spacing": {"latitude": abs(float(np.median(np.diff(lat)))), "longitude": abs(float(np.median(np.diff(lon)))), "regular": True}}
+        "grid_spacing": {"latitude": abs(float(np.median(np.diff(lat)))), "longitude": abs(float(np.median(np.diff(lon)))), "regular": True},
+        "spatial_aggregation": {"method": "mean", "latitude_factor": SPATIAL_COARSEN_FACTOR,
+            "longitude_factor": SPATIAL_COARSEN_FACTOR, "boundary": "trim"}}
     manifest = {"metadata": metadata, "cells": cells,
         "monthly_dates": [str(value)[:10] for value in monthly.time.values],
         "annual_dates": [str(value)[:10] for value in annual.time.values]}
